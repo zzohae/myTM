@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  /* Group color tokens */
+  --color-personal: #3b82f6;
+  --color-personal-muted: #dbeafe;
+  --color-school: #22c55e;
+  --color-school-muted: #dcfce7;
+  --color-company: #f97316;
+  --color-company-muted: #ffedd5;
+
+  /* Warning (anti-procrastination) — desaturated, no animation */
+  --color-warning: #c2410c;
+  --color-warning-muted: #fed7aa;
+
+  /* High-contrast typography */
+  --font-sans: "Pretendard Variable", "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-zinc-50 text-zinc-900 font-sans;
+  }
+}
+
+@layer components {
+  .task-completed {
+    @apply line-through opacity-50;
+  }
+
+  .task-warning {
+    @apply font-bold;
+  }
+
+  .group-personal {
+    @apply border-l-4 border-personal bg-personal-muted/40;
+  }
+
+  .group-school {
+    @apply border-l-4 border-school bg-school-muted/40;
+  }
+
+  .group-company {
+    @apply border-l-4 border-company bg-company-muted/40;
+  }
+}
