@@ -1,17 +1,20 @@
 import type { TaskRow, TaskWarningState } from "@/types/app.types";
+import { shouldShowRecurringWarning } from "@/lib/tasks/recurrence";
 
-/**
- * Option B: 미완료 태스크는 원래 deadline 날짜에 유지.
- * task_completions 테이블 추가 전: 반복 태스크가 deadline 2일 이상 지났고 미완료면 경고.
- */
-export function shouldShowTaskWarning(task: Pick<TaskRow, "id" | "is_recurring" | "is_completed" | "deadline">): boolean {
-  if (!task.is_recurring || task.is_completed) return false;
-
-  const deadline = new Date(task.deadline);
-  const now = new Date();
-  const daysPast = Math.floor((now.getTime() - deadline.getTime()) / (1000 * 60 * 60 * 24));
-
-  return daysPast >= 2;
+export function shouldShowTaskWarning(
+  task: Pick<
+    TaskRow,
+    | "id"
+    | "is_recurring"
+    | "is_completed"
+    | "deadline"
+    | "recurrence_type"
+    | "recurrence_days"
+    | "recurrence_date"
+    | "completed_at"
+  >,
+): boolean {
+  return shouldShowRecurringWarning(task);
 }
 
 export function evaluateTaskWarning(

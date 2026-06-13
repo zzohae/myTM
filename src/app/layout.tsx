@@ -3,13 +3,13 @@ import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
-  title: "zzoTask Manager",
+  title: "뭐해야됨",
   description: "Personalized Hybrid Schedule & Task Management PWA",
-  applicationName: "zzoTask Manager",
+  applicationName: "뭐해야됨",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "zzoTask",
+    title: "뭐해야됨",
   },
   formatDetection: {
     telephone: false,

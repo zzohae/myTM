@@ -5,16 +5,41 @@ import type { TaskWithGroup } from "@/types/app.types";
 type TaskUpdate = Database["public"]["Tables"]["tasks"]["Update"];
 
 export async function getTasksForDay(dayStart: Date, dayEnd: Date): Promise<TaskWithGroup[]> {
+  return getTasksBetween(dayStart, dayEnd);
+}
+
+export async function getTasksBetween(
+  rangeStart: Date,
+  rangeEnd: Date,
+): Promise<TaskWithGroup[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
     .select("*, groups ( main_category, sub_category, color_code, symbol )")
-    .gte("deadline", dayStart.toISOString())
-    .lt("deadline", dayEnd.toISOString())
+    .gte("deadline", rangeStart.toISOString())
+    .lt("deadline", rangeEnd.toISOString())
     .order("deadline");
 
   if (error) {
     throw new Error(`tasks 조회 실패: ${error.message}`);
+  }
+
+  return (data ?? []) as TaskWithGroup[];
+}
+
+/** Option B: 마감일이 지났지만 미완료인 할 일 */
+export async function getOverdueTasks(): Promise<TaskWithGroup[]> {
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*, groups ( main_category, sub_category, color_code, symbol )")
+    .eq("is_completed", false)
+    .lt("deadline", now)
+    .order("deadline");
+
+  if (error) {
+    throw new Error(`overdue tasks 조회 실패: ${error.message}`);
   }
 
   return (data ?? []) as TaskWithGroup[];

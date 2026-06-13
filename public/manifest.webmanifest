@@ -1,6 +1,6 @@
 {
-  "name": "zzoTask Manager",
-  "short_name": "zzoTask",
+  "name": "뭐해야됨",
+  "short_name": "뭐해야됨",
   "description": "Personalized Hybrid Schedule & Task Management PWA",
   "start_url": "/",
   "scope": "/",

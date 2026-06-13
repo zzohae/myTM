@@ -1,0 +1,75 @@
+import { toKstDate } from "@/lib/date/calendar";
+import type { TaskRow } from "@/types/app.types";
+
+/** 최근 N회 반복 occurrence 날짜 (KST 자정 기준, 오늘 포함 가능) */
+export function getLastOccurrences(
+  task: Pick<
+    TaskRow,
+    "deadline" | "is_recurring" | "recurrence_type" | "recurrence_days" | "recurrence_date"
+  >,
+  count = 3,
+  reference: Date = new Date(),
+): Date[] {
+  if (!task.is_recurring || !task.recurrence_type) return [];
+
+  const today = toKstDate(reference);
+  const results: Date[] = [];
+  const cursor = new Date(today);
+
+  for (let i = 0; i < 90 && results.length < count; i++) {
+    if (matchesRecurrence(task, cursor)) {
+      results.push(new Date(cursor));
+    }
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  return results.sort((a, b) => a.getTime() - b.getTime());
+}
+
+function matchesRecurrence(
+  task: Pick<TaskRow, "recurrence_type" | "recurrence_days" | "recurrence_date" | "deadline">,
+  day: Date,
+): boolean {
+  switch (task.recurrence_type) {
+    case "daily":
+      return true;
+    case "weekly": {
+      const jsDay = day.getUTCDay();
+      const days = task.recurrence_days ?? [];
+      return days.length === 0 ? true : days.includes(jsDay);
+    }
+    case "monthly": {
+      const target = task.recurrence_date ?? new Date(task.deadline).getUTCDate();
+      return day.getUTCDate() === target;
+    }
+    default:
+      return false;
+  }
+}
+
+/** 최근 3회 중 2회 이상 미완료 → 경고 (Option B: deadline 이전 occurrence도 미완료로 간주) */
+export function shouldShowRecurringWarning(
+  task: Pick<
+    TaskRow,
+    "id" | "is_recurring" | "is_completed" | "deadline" | "recurrence_type" | "recurrence_days" | "recurrence_date" | "completed_at"
+  >,
+  reference: Date = new Date(),
+): boolean {
+  if (!task.is_recurring || task.is_completed) return false;
+
+  const deadlineDay = toKstDate(new Date(task.deadline));
+  const now = toKstDate(reference);
+  if (deadlineDay.getTime() > now.getTime()) return false;
+
+  const lastThree = getLastOccurrences(task, 3, reference);
+  if (lastThree.length < 3) return false;
+
+  let uncompleted = 0;
+  for (const occ of lastThree) {
+    if (occ.getTime() >= deadlineDay.getTime()) {
+      uncompleted += 1;
+    }
+  }
+
+  return uncompleted >= 2;
+}
