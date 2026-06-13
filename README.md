@@ -1,26 +1,56 @@
-# zzoTask Manager
+# zzoTaskManager: 개인 하이브리드 스케줄러
 
-Personalized Hybrid Schedule & Task Management PWA.
+> **"시간이 지정된 '일정'과 마감 기한이 있는 '할 일'을 한눈에 관리하고, 나태함을 정직하게 마주하는 개인 맞춤형 스케줄러"**
+> 
+> 구글 캘린더나 일반 투두(Todo) 앱에서 아쉬웠던 점들을 보완하여, 사용자의 실제 출퇴근·생활 루틴에 맞춘 자동 브리핑과 반복 미완료 경고 시스템을 제공하는 1인 맞춤형 PWA 웹앱입니다.
 
-## Quick Start
+---
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## 💡 기획 배경 및 핵심 가치
 
-See **[SETUP.md](./SETUP.md)** for full setup (Supabase, PWA, Web Push, Vercel).
+1. **일정 + 할 일의 Hybrid View**
+   * **일정 (Schedules):** 식사, 수업, 회의 등 그 시간에 무조건 자리를 지켜야 하는 시간 중심 데이터
+   * **할 일 (Tasks):** 카드 결제, 보고서 작성 등 기한 내에 완료 버튼(`☑`)을 눌러야 하는 마감 중심 데이터
+   * 두 가지 성격이 다른 데이터를 물리적으로 분리 저장하되, **화면에서는 하나로 결합**하여 오늘 하루의 밀도를 직관적으로 파악합니다.
 
-## Environment & security
+2. **미루기 최소화**
+   * 바빠서 혹은 미루다 보니 완료하지 못한 할 일은 오늘 날짜로 자동 이월되지 않고 **원래 마감일 과거 자리에 그대로 머뭅니다.**
+   * 특히, 정기적으로 반복되는 할 일 중 **최근 3회 중 2회 이상 미완료** 상태가 지속되면, 눈을 피로하게 만드는 깜빡이 애니메이션 대신 **굵은 텍스트(Bold)와 🚫 경고 아이콘**으로 시각적 대비를 주어 실행을 유도합니다.
 
-- **Never commit** `.env.local` or real API keys (see `.gitignore`).
-- Copy `.env.example` → `.env.local` and fill in your own Supabase / VAPID values.
-- `NEXT_PUBLIC_*` keys are bundled into the browser — use Supabase **RLS**, not the service role key, on the client.
+3. **그룹별 알림**
+   * 일정/할 일을 등록할 때마다 알림 시간을 일일이 설정할 필요가 없습니다.
+   * `개인`, `학교`, `회사` 등 대분류 환경에 맞춰 지정해 둔 **그룹별 알림 기본값**에 따라 시스템이 알아서 푸시 알림을 예약합니다.
 
-## Tech Stack
+---
 
-- Next.js 15 (App Router) + Tailwind CSS v4
-- Supabase (PostgreSQL + Auth + RLS)
-- Web Push API (VAPID) / FCM-ready
-- Vercel deployment with cron briefings
+## 🛠️ 주요 기능 (Features)
+
+### 1. 디바이스별 반응형 하이브리드 화면
+* **PC 화면:** 상단에 급한 일정을 확인하는 **주간(Weekly) 타임라인**, 하단에 전체 흐름을 보는 **월간(Monthly) 캘린더**를 동시에 배치하여 시야를 넓힙니다.
+* **모바일 화면:** 모바일 환경에서는 오늘 해야 할 일에 집중할 수 있도록 시간축 기반의 **일간(Daily) 타임라인**을 기본으로 보여줍니다.
+* **위젯:** 스마트폰 홈 화면에서 눈이 편안한 텍스트 중심의 **미니멀 일간 리스트 위젯**을 지원합니다.
+
+### 2. 스마트 루틴 브리핑 (하루 2회 자동 푸시)
+사용자의 출근 및 취침 라이프 사이클에 맞춰 자동으로 하루를 요약해 줍니다.
+* **오전 브리핑 :** 출근길 스마트폰을 켜는 순간, 오늘 꼭 처리해야 할 시간대별 핵심 일정과 Task 목록을 요약 발송합니다.
+* **전날 밤 브리핑 :** 잠들기 전, 다음 날 대기 중인 총 일정과 할 일 개수를 리마인더하여 내일을 미리 준비할 수 있도록 돕습니다.
+
+### 3. 유연한 정기 반복 설정
+* 매일 반복은 물론, 요일 중복 선택 기능을 지원하여 `월~금 평일만 반복`하는 업무 루틴을 손쉽게 지정할 수 있습니다.
+* 매달 특정 일자(예: 카드 대금일, 적금 이체일) 반복도 대응합니다.
+
+---
+
+## 🏗️ 기술 스택 (Tech Stack)
+
+본 프로젝트는 빠르고 안정적인 사용자 경험과 데이터 동기화를 위해 아래 스택으로 빌드되었습니다.
+
+* **Frontend:** Next.js (App Router), Tailwind CSS
+* **Backend & DB:** Supabase (PostgreSQL)
+* **Deployment & Native:** Vercel (Progressive Web App 지원으로 앱처럼 설치 가능)
+* **Notification:** Web Push API
+
+---
+## 라이선스
+
+개인 프로젝트 — 현재 라이선스 미정
