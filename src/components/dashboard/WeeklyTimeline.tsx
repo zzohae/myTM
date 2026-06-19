@@ -1,4 +1,8 @@
 import { ScheduleRow } from "@/components/schedules/ScheduleRow";
+import {
+  calendarDayToneClassName,
+  getCalendarDayTone,
+} from "@/lib/date/calendar-day-tone";
 import { formatWeekdayShort, isSameKstDay, toKstDate } from "@/lib/date/calendar";
 import type { ScheduleWithGroup } from "@/types/app.types";
 
@@ -10,44 +14,41 @@ interface WeeklyTimelineProps {
 
 export function WeeklyTimeline({ weekDays, schedules, today }: WeeklyTimelineProps) {
   return (
-    <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-        이번 주
-      </h2>
-      <div className="mt-4 grid grid-cols-7 gap-2">
+    <section className="theme-surface rounded-2xl border p-5 shadow-sm">
+      <div className="grid grid-cols-7 gap-2">
         {weekDays.map((day) => {
           const isToday = isSameKstDay(day, today);
           const daySchedules = schedules.filter((s) =>
             isSameKstDay(toKstDate(new Date(s.start_time)), day),
           );
 
+          const dayTone = getCalendarDayTone(day);
+          const weekdayClass = calendarDayToneClassName(dayTone);
+          const dateClass = isToday
+            ? "theme-accent-text font-bold"
+            : `${weekdayClass}`;
+
           return (
             <div
               key={day.toISOString()}
-              className={`min-h-32 rounded-xl border p-2 ${
-                isToday
-                  ? "border-zinc-300 bg-zinc-50"
-                  : "border-zinc-100 bg-zinc-50/50"
+              className={`theme-surface-item min-h-32 rounded-xl border p-2 ${
+                isToday ? "border-2 border-[var(--theme-main)]" : ""
               }`}
             >
               <div className="mb-2 text-center">
-                <p className="text-[10px] font-medium uppercase text-zinc-400">
+                <p className={`${weekdayClass} text-[10px] font-medium uppercase`}>
                   {formatWeekdayShort(day)}
                 </p>
-                <p
-                  className={`text-sm tabular-nums ${
-                    isToday ? "font-bold text-zinc-900" : "text-zinc-600"
-                  }`}
-                >
+                <p className={`text-sm tabular-nums ${dateClass}`}>
                   {day.getUTCDate()}
                 </p>
               </div>
               <div className="space-y-0.5">
                 {daySchedules.length === 0 ? (
-                  <p className="py-2 text-center text-[10px] text-zinc-300">—</p>
+                  <p className="theme-surface-text-subtle py-2 text-center text-[10px]">—</p>
                 ) : (
                   daySchedules.map((s) => (
-                    <ScheduleRow key={s.id} schedule={s} compact />
+                    <ScheduleRow key={s.id} schedule={s} compact surface showCategory={false} />
                   ))
                 )}
               </div>

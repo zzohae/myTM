@@ -1,7 +1,9 @@
 import type { Tables } from "@/types/database.types";
 
 export type MainCategory = "개인" | "학교" | "회사";
-export type RecurrenceType = "daily" | "weekly" | "monthly";
+export const DEFAULT_MAIN_CATEGORIES: MainCategory[] = ["개인", "학교", "회사"];
+/** @deprecated buildMainCategoryOptions() 사용 */
+export const MAIN_CATEGORY_ORDER: MainCategory[] = DEFAULT_MAIN_CATEGORIES;
 
 export type GroupRow = Tables<"groups">;
 export type ScheduleRow = Tables<"schedules">;
@@ -21,7 +23,7 @@ export interface TaskWarningState {
   showWarning: boolean;
 }
 
-export const MAIN_CATEGORY_ORDER: MainCategory[] = ["개인", "학교", "회사"];
+export type RecurrenceType = "daily" | "weekly" | "monthly";
 
 export const MAIN_CATEGORY_LABELS: Record<
   MainCategory,

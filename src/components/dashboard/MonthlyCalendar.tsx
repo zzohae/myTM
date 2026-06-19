@@ -1,10 +1,19 @@
+"use client";
+
+import { CalendarDayBadge } from "@/components/dashboard/CalendarDayBadge";
+import { CalendarMonthHeader } from "@/components/dashboard/CalendarMonthHeader";
+import { CalendarTodayResetButton } from "@/components/dashboard/CalendarTodayResetButton";
+import {
+  getCalendarDayTone,
+  weekdayHeaderClassName,
+} from "@/lib/date/calendar-day-tone";
 import {
   buildMonthGrid,
-  formatMonthYear,
   isSameKstDay,
   toKstDate,
   WEEKDAYS_KO,
 } from "@/lib/date/calendar";
+import { taskOccursOnDay } from "@/lib/tasks/recurrence";
 import type { ScheduleWithGroup, TaskWithGroup } from "@/types/app.types";
 
 interface MonthlyCalendarProps {
@@ -15,6 +24,10 @@ interface MonthlyCalendarProps {
   tasks: TaskWithGroup[];
   selectedDay?: Date;
   onSelectDay?: (day: Date) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  onResetToday: () => void;
+  monthLoading?: boolean;
 }
 
 export function MonthlyCalendar({
@@ -25,9 +38,12 @@ export function MonthlyCalendar({
   tasks,
   selectedDay,
   onSelectDay,
+  onPrevMonth,
+  onNextMonth,
+  onResetToday,
+  monthLoading = false,
 }: MonthlyCalendarProps) {
   const cells = buildMonthGrid(year, month);
-  const label = formatMonthYear(new Date(Date.UTC(year, month, 1)));
   const interactive = Boolean(onSelectDay);
 
   function dotsForDay(day: Date) {
@@ -36,9 +52,7 @@ export function MonthlyCalendar({
       .map((s) => s.groups?.color_code ?? "#a1a1aa")
       .slice(0, 3);
 
-    const hasTask = tasks.some((t) =>
-      isSameKstDay(toKstDate(new Date(t.deadline)), day),
-    );
+    const hasTask = tasks.some((t) => taskOccursOnDay(t, day));
 
     return { scheduleDots, hasTask };
   }
@@ -48,21 +62,19 @@ export function MonthlyCalendar({
     const isSelected = selectedDay
       ? isSameKstDay(cell.date, selectedDay)
       : false;
+    const dayTone = getCalendarDayTone(cell.date);
     const { scheduleDots, hasTask } = dotsForDay(cell.date);
 
     const dayContent = (
       <>
-        <span
-          className={`flex size-8 items-center justify-center rounded-full text-sm tabular-nums ${
-            isSelected
-              ? "bg-blue-500 font-semibold text-white"
-              : isToday
-                ? "bg-zinc-900 font-bold text-white"
-                : "text-zinc-700"
-          }`}
-        >
-          {cell.day}
-        </span>
+        <CalendarDayBadge
+          day={cell.day}
+          isSelected={isSelected}
+          isToday={isToday}
+          todayFilled
+          size="sm"
+          tone={dayTone}
+        />
         <div className="mt-0.5 flex h-2 items-center justify-center gap-0.5">
           {scheduleDots.map((color, j) => (
             <span
@@ -73,7 +85,9 @@ export function MonthlyCalendar({
           ))}
           {hasTask && (
             <span
-              className={`size-1 rounded-full ${isSelected || isToday ? "bg-zinc-300" : "bg-zinc-400"}`}
+              className={`size-1 rounded-full ${
+                isSelected || isToday ? "bg-[var(--theme-surface-handle)]" : "bg-zinc-400"
+              }`}
             />
           )}
         </div>
@@ -86,7 +100,7 @@ export function MonthlyCalendar({
           key={cell.date.toISOString()}
           type="button"
           onClick={() => onSelectDay!(cell.date)}
-          className="flex aspect-square flex-col items-center justify-center rounded-lg hover:bg-zinc-50"
+          className="theme-surface-hover flex aspect-square flex-col items-center justify-center rounded-lg"
         >
           {dayContent}
         </button>
@@ -104,15 +118,32 @@ export function MonthlyCalendar({
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-        월간
-      </h2>
-      <p className="mt-1 text-lg font-semibold text-zinc-900">{label}</p>
+    <section className="theme-surface relative rounded-2xl border p-5 shadow-sm">
+      <CalendarTodayResetButton
+        year={year}
+        month={month}
+        today={today}
+        selectedDay={selectedDay}
+        onResetToday={onResetToday}
+        className="absolute right-4 top-4"
+      />
+      <CalendarMonthHeader
+        year={year}
+        month={month}
+        today={today}
+        selectedDay={selectedDay}
+        onPrev={onPrevMonth}
+        onNext={onNextMonth}
+        size="lg"
+        loading={monthLoading}
+      />
 
       <div className="mt-4 grid grid-cols-7 gap-1 text-center">
-        {WEEKDAYS_KO.map((d) => (
-          <div key={d} className="py-1 text-[10px] font-medium text-zinc-400">
+        {WEEKDAYS_KO.map((d, index) => (
+          <div
+            key={d}
+            className={`${weekdayHeaderClassName(index)} py-1 text-[10px] font-medium`}
+          >
             {d}
           </div>
         ))}

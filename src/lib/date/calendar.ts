@@ -41,11 +41,7 @@ export function getWeekRange(date: Date = new Date()) {
   return { weekStart, weekEnd, days, sunday, saturday };
 }
 
-export function getMonthRange(date: Date = new Date()) {
-  const today = toKstDate(date);
-  const year = today.getUTCFullYear();
-  const month = today.getUTCMonth();
-
+export function getMonthRangeFor(year: number, month: number) {
   const firstDay = new Date(Date.UTC(year, month, 1));
   const lastDay = new Date(Date.UTC(year, month + 1, 0));
 
@@ -54,7 +50,29 @@ export function getMonthRange(date: Date = new Date()) {
     new Date(Date.UTC(year, month + 1, 1)),
   );
 
-  return { monthStart, monthEnd, year, month, firstDay, lastDay, today };
+  return { monthStart, monthEnd, year, month, firstDay, lastDay };
+}
+
+export function getMonthRange(date: Date = new Date()) {
+  const today = toKstDate(date);
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth();
+
+  return { ...getMonthRangeFor(year, month), today };
+}
+
+export function shiftMonth(year: number, month: number, delta: number) {
+  const shifted = new Date(Date.UTC(year, month + delta, 1));
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth(),
+  };
+}
+
+export function alignDayToMonth(day: Date, year: number, month: number) {
+  const lastDate = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const targetDay = Math.min(day.getUTCDate(), lastDate);
+  return new Date(Date.UTC(year, month, targetDay));
 }
 
 /** 7열 × 5~6행 달력 그리드 (앞뒤 빈 칸 포함) */
@@ -93,6 +111,13 @@ export function isSameKstDay(a: Date, b: Date) {
     a.getUTCMonth() === b.getUTCMonth() &&
     a.getUTCDate() === b.getUTCDate()
   );
+}
+
+export function formatKstDateKey(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export function formatWeekdayShort(date: Date) {

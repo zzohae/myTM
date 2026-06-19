@@ -10,9 +10,17 @@ interface TaskRowProps {
   task: TaskWithGroup;
   showDeadline?: boolean;
   compact?: boolean;
+  surface?: boolean;
+  showCategory?: boolean;
 }
 
-export function TaskRow({ task, showDeadline = false, compact = false }: TaskRowProps) {
+export function TaskRow({
+  task,
+  showDeadline = false,
+  compact = false,
+  surface = false,
+  showCategory = true,
+}: TaskRowProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const showWarning = shouldShowTaskWarning(task);
@@ -31,9 +39,28 @@ export function TaskRow({ task, showDeadline = false, compact = false }: TaskRow
     }
   }, [task.id, task.is_completed, router]);
 
+  const titleClass = task.is_completed
+    ? surface
+      ? "theme-surface-text-subtle line-through"
+      : "text-zinc-400 line-through"
+    : surface
+      ? "theme-surface-text"
+      : "text-zinc-900";
+
+  const groupClass = task.is_completed
+    ? surface
+      ? "theme-surface-text-subtle"
+      : "text-zinc-300"
+    : surface
+      ? "theme-surface-text-muted"
+      : "text-zinc-400";
+
+  const completedAtClass = surface ? "theme-surface-text-subtle" : "text-zinc-400";
+  const deadlineClass = surface ? "theme-surface-text-muted" : "text-zinc-500";
+
   return (
     <div
-      className={`flex items-start gap-2.5 ${compact ? "py-1" : "py-1.5"} ${taskItemClassName({ isCompleted: task.is_completed, showWarning })}`}
+      className={`flex items-start gap-2.5 ${compact ? "py-1" : "py-1.5"} ${taskItemClassName({ showWarning })}`}
     >
       <input
         type="checkbox"
@@ -50,20 +77,18 @@ export function TaskRow({ task, showDeadline = false, compact = false }: TaskRow
               ⚠️
             </span>
           )}
-          <p className={`flex-1 text-zinc-900 ${compact ? "text-sm" : "text-sm"}`}>
-            {task.title}
-          </p>
+          <p className={`flex-1 text-sm ${titleClass}`}>{task.title}</p>
           {showDeadline && (
-            <time className="shrink-0 text-xs tabular-nums text-zinc-500">
+            <time className={`shrink-0 text-xs tabular-nums ${deadlineClass}`}>
               {formatTime(task.deadline)}
             </time>
           )}
         </div>
-        {task.groups && (
-          <p className="mt-0.5 text-xs text-zinc-400">{task.groups.sub_category}</p>
+        {showCategory && task.groups && (
+          <p className={`mt-0.5 text-xs ${groupClass}`}>{task.groups.sub_category}</p>
         )}
         {task.is_completed && task.completed_at && (
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className={`mt-0.5 text-xs ${completedAtClass}`}>
             완료 {new Date(task.completed_at).toLocaleString("ko-KR")}
           </p>
         )}

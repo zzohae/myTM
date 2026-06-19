@@ -7,12 +7,17 @@ import {
   filterTasksByDay,
   MobileDayContent,
 } from "@/components/dashboard/MobileDayContent";
-import { toKstDate } from "@/lib/date/calendar";
+import { useMonthCalendarData } from "@/hooks/useMonthCalendarData";
+import {
+  alignDayToMonth,
+  getWeekRange,
+  shiftMonth,
+  toKstDate,
+} from "@/lib/date/calendar";
 import type { ScheduleWithGroup, TaskWithGroup } from "@/types/app.types";
 
 interface MobileDashboardProps {
   today: string;
-  weekDays: string[];
   year: number;
   month: number;
   monthSchedules: ScheduleWithGroup[];
@@ -21,43 +26,78 @@ interface MobileDashboardProps {
 
 export function MobileDashboard({
   today,
-  weekDays,
   year,
   month,
   monthSchedules,
   monthTasks,
 }: MobileDashboardProps) {
   const todayDate = useMemo(() => toKstDate(new Date(today)), [today]);
-  const weekDayDates = useMemo(
-    () => weekDays.map((d) => new Date(d)),
-    [weekDays],
-  );
+
+  const {
+    viewYear,
+    viewMonth,
+    schedules,
+    tasks,
+    loading,
+    goToMonth,
+  } = useMonthCalendarData({
+    initialYear: year,
+    initialMonth: month,
+    initialSchedules: monthSchedules,
+    initialTasks: monthTasks,
+  });
 
   const [expanded, setExpanded] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date>(todayDate);
 
+  const weekDayDates = useMemo(
+    () => getWeekRange(selectedDay).days,
+    [selectedDay],
+  );
+
   const selectedSchedules = useMemo(
-    () => filterSchedulesByDay(monthSchedules, selectedDay),
-    [monthSchedules, selectedDay],
+    () => filterSchedulesByDay(schedules, selectedDay),
+    [schedules, selectedDay],
   );
   const selectedTasks = useMemo(
-    () => filterTasksByDay(monthTasks, selectedDay),
-    [monthTasks, selectedDay],
+    () => filterTasksByDay(tasks, selectedDay),
+    [tasks, selectedDay],
   );
+
+  function handlePrevMonth() {
+    const next = shiftMonth(viewYear, viewMonth, -1);
+    setSelectedDay((day) => alignDayToMonth(day, next.year, next.month));
+    goToMonth(next.year, next.month);
+  }
+
+  function handleNextMonth() {
+    const next = shiftMonth(viewYear, viewMonth, 1);
+    setSelectedDay((day) => alignDayToMonth(day, next.year, next.month));
+    goToMonth(next.year, next.month);
+  }
+
+  function handleResetToday() {
+    setSelectedDay(todayDate);
+    goToMonth(todayDate.getUTCFullYear(), todayDate.getUTCMonth());
+  }
 
   return (
     <div>
       <CalendarAccordion
-        year={year}
-        month={month}
+        year={viewYear}
+        month={viewMonth}
         today={todayDate}
         weekDays={weekDayDates}
         selectedDay={selectedDay}
         onSelectDay={setSelectedDay}
         expanded={expanded}
         onToggle={() => setExpanded((v) => !v)}
-        schedules={monthSchedules}
-        tasks={monthTasks}
+        onPrevMonth={handlePrevMonth}
+        onNextMonth={handleNextMonth}
+        onResetToday={handleResetToday}
+        monthLoading={loading}
+        schedules={schedules}
+        tasks={tasks}
       />
 
       <MobileDayContent

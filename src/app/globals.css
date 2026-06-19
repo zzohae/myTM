@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+:root {
+  --theme-main: #3b82f6;
+  --theme-main-foreground: #ffffff;
+  --theme-body-text: #18181b;
+  --theme-body-text-muted: #71717a;
+  --theme-body-separator: #d4d4d8;
+  --theme-surface-bg: #ffffff;
+  --theme-surface-text: #18181b;
+  --theme-surface-text-muted: #71717a;
+  --theme-surface-text-subtle: #a1a1aa;
+  --theme-surface-border: #e4e4e7;
+  --theme-surface-item-bg: #fafafa;
+  --theme-surface-item-border: #f4f4f5;
+  --theme-surface-hover: #fafafa;
+  --theme-surface-handle: #d4d4d8;
+  --theme-surface-today-filled-bg: #18181b;
+  --theme-surface-today-filled-text: #ffffff;
+}
+
 @theme {
   /* Group color tokens */
   --color-personal: #3b82f6;
@@ -23,15 +42,18 @@
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-900 font-sans;
+    @apply font-sans;
+    color: var(--theme-body-text);
+    background-color: #fafafa;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
   }
 }
 
 @layer components {
-  .task-completed {
-    @apply line-through opacity-50;
-  }
-
   .task-warning {
     @apply font-bold;
     font-weight: 700;
@@ -47,5 +69,185 @@
 
   .group-company {
     @apply border-l-4 border-company bg-company-muted/40;
+  }
+
+  .theme-accent-bg {
+    background-color: var(--theme-main);
+    color: var(--theme-main-foreground);
+  }
+
+  .theme-accent-text {
+    color: var(--theme-main);
+  }
+
+  .theme-accent-border {
+    border-color: var(--theme-main);
+  }
+
+  .theme-selected-day {
+    background-color: var(--theme-main);
+    color: var(--theme-main-foreground);
+    font-weight: 600;
+  }
+
+  .theme-today-accent-text {
+    color: var(--theme-main);
+    font-weight: 600;
+  }
+
+  .theme-body-text {
+    color: var(--theme-body-text);
+  }
+
+  .theme-body-text-muted {
+    color: var(--theme-body-text-muted);
+  }
+
+  .theme-body-text-muted:hover {
+    color: var(--theme-body-text);
+  }
+
+  .theme-body-separator {
+    color: var(--theme-body-separator);
+  }
+
+  .theme-surface {
+    background-color: var(--theme-surface-bg);
+    border-color: var(--theme-surface-border);
+    color: var(--theme-surface-text);
+  }
+
+  .theme-surface-text {
+    color: var(--theme-surface-text);
+  }
+
+  .theme-surface-text-muted {
+    color: var(--theme-surface-text-muted);
+  }
+
+  .theme-surface-text-muted:hover {
+    color: var(--theme-surface-text);
+  }
+
+  .theme-surface-text-subtle {
+    color: var(--theme-surface-text-subtle);
+  }
+
+  .theme-surface-border {
+    border-color: var(--theme-surface-border);
+  }
+
+  .theme-surface-item {
+    background-color: var(--theme-surface-item-bg);
+    border-color: var(--theme-surface-item-border);
+  }
+
+  .theme-surface-hover:hover {
+    background-color: var(--theme-surface-hover);
+  }
+
+  .calendar-day-saturday {
+    color: #2563eb;
+  }
+
+  .calendar-day-holiday {
+    color: #dc2626;
+  }
+
+  .file-input {
+    @apply block w-full cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-600;
+  }
+
+  .file-input::file-selector-button {
+    margin-right: 0.75rem;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    border: 1px solid #d4d4d8;
+    background-color: #fafafa;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #3f3f46;
+  }
+
+  .color-picker-input {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    padding: 0;
+    background: transparent;
+    opacity: 0;
+  }
+
+  .color-picker-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-picker-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .scrollbar-hidden-sm {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .scrollbar-hidden-sm::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .accordion-swap-body {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .accordion-swap-pane {
+    transition: opacity 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .accordion-swap-pane--hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .add-modal-field,
+  .add-modal-picker {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .add-modal-picker {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .add-modal-picker::-webkit-datetime-edit,
+  .add-modal-picker::-webkit-date-and-time-value {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .add-modal-picker::-webkit-datetime-edit-fields-wrapper {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .add-modal-picker::-webkit-calendar-picker-indicator {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
   }
 }

@@ -1,6 +1,8 @@
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { formatTime } from "@/lib/date/day-range";
+import { ScheduleTitle } from "@/components/schedules/ScheduleTitle";
 import { formatWeekdayShort, isSameKstDay, toKstDate } from "@/lib/date/calendar";
+import { taskOccursOnDay } from "@/lib/tasks/recurrence";
 import type { ScheduleWithGroup, TaskWithGroup } from "@/types/app.types";
 
 interface MobileDayContentProps {
@@ -25,48 +27,51 @@ export function MobileDayContent({
   const summaryLabel = isToday ? "Today" : "Selected";
 
   return (
-    <section className="mt-5">
+    <section className="theme-surface mt-5 rounded-2xl border p-5 shadow-sm">
       <header className="mb-4">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-2xl font-bold tabular-nums text-zinc-900">
+          <h2 className="theme-surface-text text-2xl font-bold tabular-nums">
             {formatDayHeader(selectedDay)}
           </h2>
-          <p className="text-sm text-zinc-500">
+          <p className="theme-surface-text-muted text-sm">
             {summaryLabel}: {schedules.length} events and {tasks.length} tasks
           </p>
         </div>
       </header>
 
       {schedules.length === 0 && tasks.length === 0 ? (
-        <p className="py-10 text-center text-sm text-zinc-400">
+        <p className="theme-surface-text-subtle py-10 text-center text-sm">
           등록된 일정과 할 일이 없습니다.
         </p>
       ) : (
         <div className="space-y-5">
           {schedules.length > 0 && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {schedules.map((schedule) => {
-                const color = schedule.groups?.color_code ?? "#3b82f6";
+                const color = schedule.groups?.color_code ?? "#a1a1aa";
                 return (
                   <article
                     key={schedule.id}
-                    className="rounded-2xl px-4 py-3"
-                    style={{ backgroundColor: `${color}22` }}
+                    className="theme-surface-item rounded-lg border px-3 py-2"
                   >
-                    <p className="text-xs font-medium tabular-nums text-zinc-600">
-                      {formatTime(schedule.start_time)} – {formatTime(schedule.end_time)}
-                    </p>
-                    <p className="mt-1 text-base font-semibold text-zinc-900">
-                      {schedule.title}
-                    </p>
-                    {schedule.description && (
-                      <p className="mt-0.5 text-sm text-zinc-600">{schedule.description}</p>
-                    )}
-                    {schedule.groups && (
-                      <p className="mt-1 text-xs text-zinc-500">
-                        {schedule.groups.sub_category}
-                      </p>
-                    )}
+                    <div className="flex items-start gap-2">
+                      <span
+                        className="mt-1.5 size-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: color }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="theme-surface-text-muted text-xs font-medium tabular-nums">
+                          {formatTime(schedule.start_time)} – {formatTime(schedule.end_time)}
+                        </p>
+                        <p className="mt-0.5 text-sm">
+                          <ScheduleTitle schedule={schedule} surface showCategory={false} />
+                        </p>
+                        {schedule.description && (
+                          <p className="theme-surface-text-muted mt-0.5 text-sm">{schedule.description}</p>
+                        )}
+                      </div>
+                    </div>
                   </article>
                 );
               })}
@@ -74,10 +79,12 @@ export function MobileDayContent({
           )}
 
           {tasks.length > 0 && (
-            <ul className="space-y-2 border-t border-zinc-100 pt-4">
+            <ul
+              className={`space-y-2 ${schedules.length > 0 ? "theme-surface-border border-t pt-4" : ""}`}
+            >
               {tasks.map((task) => (
-                <li key={task.id} className="px-1">
-                  <TaskRow task={task} compact />
+                <li key={task.id} className="theme-surface-item rounded-lg border px-2 py-1">
+                  <TaskRow task={task} compact surface showCategory={false} />
                 </li>
               ))}
             </ul>
@@ -98,5 +105,5 @@ export function filterSchedulesByDay(
 }
 
 export function filterTasksByDay(tasks: TaskWithGroup[], day: Date): TaskWithGroup[] {
-  return tasks.filter((t) => isSameKstDay(toKstDate(new Date(t.deadline)), day));
+  return tasks.filter((task) => taskOccursOnDay(task, day));
 }

@@ -48,7 +48,6 @@ yarn-error.log*
 # supabase local
 supabase/.temp
 supabase/.branches
-supabase/*.sql
 
 # IDE / OS (개인 경로·설정 노출 방지)
 .idea/

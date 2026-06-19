@@ -62,7 +62,9 @@ zzoTaskManager/
 │   │   └── database.types.ts   # Supabase generated types
 │   └── middleware.ts           # Auth session refresh
 ├── supabase/
-│   └── README.md               # SQL은 로컬 전용 (Git 미포함)
+│   ├── schema.sql              # DB 초기 스키마 (필수)
+│   ├── seed-mock.sql           # 테스트 데이터 (선택)
+│   └── reset-data.sql          # 일정·할 일·메모 삭제 (선택)
 ├── vercel.json                 # Cron jobs (briefings)
 ├── next.config.ts
 └── package.json
@@ -79,10 +81,10 @@ zzoTaskManager/
 
 ### 4.2 Apply Database Schema
 
-스키마 SQL은 **저장소에 포함하지 않습니다** (구조·RLS 노출 방지).
+**`supabase/schema.sql`** 을 Supabase Dashboard → SQL Editor에서 실행하세요.  
+자세한 순서는 [README.md](./README.md)의 Supabase 설정을 참고하세요.
 
-1. 로컬에 보관한 setup SQL을 Supabase Dashboard → **SQL Editor**에서 실행
-2. 또는 Table Editor + RLS Dashboard에서 직접 구성
+테스트 데이터: `supabase/seed-mock.sql` (선택)
 
 ### 4.3 Schema Overview
 

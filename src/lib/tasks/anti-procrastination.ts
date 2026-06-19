@@ -34,12 +34,7 @@ export function evaluateTaskWarning(
   };
 }
 
-export function taskItemClassName(options: {
-  isCompleted: boolean;
-  showWarning: boolean;
-}): string {
-  const classes: string[] = [];
-  if (options.isCompleted) classes.push("task-completed");
-  if (options.showWarning) classes.push("task-warning");
-  return classes.join(" ");
+export function taskItemClassName(options: { showWarning: boolean }): string {
+  if (options.showWarning) return "task-warning";
+  return "";
 }

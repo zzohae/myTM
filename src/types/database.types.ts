@@ -15,26 +15,32 @@ export type Database = {
       groups: {
         Row: {
           id: number;
-          main_category: "개인" | "학교" | "회사";
+          user_id: string;
+          main_category: string;
           sub_category: string;
           color_code: string;
           symbol: string | null;
+          is_active: boolean;
           created_at: string | null;
         };
         Insert: {
           id?: number;
-          main_category: "개인" | "학교" | "회사";
+          user_id?: string;
+          main_category: string;
           sub_category: string;
           color_code?: string;
           symbol?: string | null;
+          is_active?: boolean;
           created_at?: string | null;
         };
         Update: {
           id?: number;
-          main_category?: "개인" | "학교" | "회사";
+          user_id?: string;
+          main_category?: string;
           sub_category?: string;
           color_code?: string;
           symbol?: string | null;
+          is_active?: boolean;
           created_at?: string | null;
         };
         Relationships: [];
@@ -42,6 +48,7 @@ export type Database = {
       schedules: {
         Row: {
           id: number;
+          user_id: string;
           group_id: number | null;
           title: string;
           description: string | null;
@@ -51,6 +58,7 @@ export type Database = {
         };
         Insert: {
           id?: number;
+          user_id?: string;
           group_id?: number | null;
           title: string;
           description?: string | null;
@@ -60,6 +68,7 @@ export type Database = {
         };
         Update: {
           id?: number;
+          user_id?: string;
           group_id?: number | null;
           title?: string;
           description?: string | null;
@@ -72,6 +81,7 @@ export type Database = {
       tasks: {
         Row: {
           id: number;
+          user_id: string;
           group_id: number | null;
           title: string;
           description: string | null;
@@ -86,6 +96,7 @@ export type Database = {
         };
         Insert: {
           id?: number;
+          user_id?: string;
           group_id?: number | null;
           title: string;
           description?: string | null;
@@ -100,6 +111,7 @@ export type Database = {
         };
         Update: {
           id?: number;
+          user_id?: string;
           group_id?: number | null;
           title?: string;
           description?: string | null;
@@ -110,6 +122,33 @@ export type Database = {
           recurrence_type?: "daily" | "weekly" | "monthly" | null;
           recurrence_days?: number[] | null;
           recurrence_date?: number | null;
+          created_at?: string | null;
+        };
+        Relationships: [];
+      };
+      memos: {
+        Row: {
+          id: number;
+          user_id: string;
+          type: "text" | "image";
+          body: string | null;
+          image_path: string | null;
+          created_at: string | null;
+        };
+        Insert: {
+          id?: number;
+          user_id?: string;
+          type: "text" | "image";
+          body?: string | null;
+          image_path?: string | null;
+          created_at?: string | null;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          type?: "text" | "image";
+          body?: string | null;
+          image_path?: string | null;
           created_at?: string | null;
         };
         Relationships: [];
